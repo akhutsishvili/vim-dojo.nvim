@@ -4,6 +4,7 @@
 local base = require("vim-dojo.games.base")
 local generator = require("vim-dojo.content.generator")
 local validator = require("vim-dojo.engine.validator")
+local hud = require("vim-dojo.ui.hud")
 
 local M = {}
 
@@ -32,9 +33,18 @@ function M.new()
     local lines = {}
     local total_lines = 20
 
+    -- Get HUD offset to display buffer-relative line numbers
+    -- This ensures displayed numbers match what users type for {n}G commands
+    local hud_offset = hud.get_content_start()
+    if hud_offset < 1 then
+      hud_offset = 5 -- Default before first render
+    end
+
     for i = 1, total_lines do
       local content = generator.random_sentence(math.random(4, 8))
-      lines[i] = string.format("[%2d] %s", i, content)
+      -- Display buffer line number so {n}G commands work as shown
+      local buffer_line = i + hud_offset
+      lines[i] = string.format("[%2d] %s", buffer_line, content)
     end
 
     -- Pick target type (weighted toward numbered jumps for practice)
@@ -47,27 +57,35 @@ function M.new()
       target_type = targets[math.random(1, #targets)]
     end
 
-    local target_line
+    local target_line  -- Game-relative (1-20)
     local key = target_type.key
     local desc = target_type.desc
 
     if target_type.type == "first" then
       target_line = 1
+      -- Use buffer line number for the command
+      local buffer_target = 1 + hud_offset
+      key = string.format("%dgg", buffer_target)
+      desc = string.format("line %d (first)", buffer_target)
     elseif target_type.type == "last" then
       target_line = total_lines
+      -- G works correctly - last buffer line is last game line
     elseif target_type.type == "line_num" or target_type.type == "line_gg" then
       -- Pick a random line (not first or last for variety)
       target_line = math.random(3, total_lines - 2)
+      -- Use buffer line number for the command
+      local buffer_target = target_line + hud_offset
       if target_type.type == "line_num" then
-        key = string.format("%dG", target_line)
+        key = string.format("%dG", buffer_target)
       else
-        key = string.format("%dgg", target_line)
+        key = string.format("%dgg", buffer_target)
       end
-      desc = string.format("line %d", target_line)
+      desc = string.format("line %d", buffer_target)
     end
 
-    -- Mark target line
-    lines[target_line] = ">>> " .. lines[target_line]:sub(5) -- Replace [nn] with >>>
+    -- Mark target line (replace [nn] with >>>)
+    -- Format is "[%2d] content" = 5 chars before content
+    lines[target_line] = ">>> " .. lines[target_line]:sub(6)
 
     -- Start position (somewhere in the middle, away from target)
     local start_line
@@ -86,9 +104,10 @@ function M.new()
 
     return {
       content = lines,
-      target = { row = target_line, col = 0 },
+      target = { row = target_line, col = 0 },  -- Game-relative for check_win
       target_type = target_type,
       target_line = target_line,
+      buffer_line = target_line + hud_offset,  -- Buffer-relative for hints
       start_pos = { row = start_line, col = 0 },
       instructions = string.format("Go to %s -> press '%s'", desc, key),
       key = key,
@@ -104,11 +123,12 @@ function M.new()
   end
 
   function game:get_hint(round_data)
+    local buffer_line = round_data.buffer_line or round_data.target_line
     local hints = {
-      first = "'gg' jumps to the first line of the file",
+      first = string.format("'{n}gg' jumps to line n (try '%dgg')", buffer_line),
       last = "'G' jumps to the last line of the file",
-      line_num = string.format("'{n}G' jumps to line n (try '%dG')", round_data.target_line),
-      line_gg = string.format("'{n}gg' also jumps to line n (try '%dgg')", round_data.target_line),
+      line_num = string.format("'{n}G' jumps to line n (try '%dG')", buffer_line),
+      line_gg = string.format("'{n}gg' also jumps to line n (try '%dgg')", buffer_line),
     }
     return hints[round_data.target_type.type] or "Use gg, G, or {n}G to navigate"
   end

@@ -32,15 +32,18 @@ function M.new()
       -- Generate lines with a deletable column marker
       local marker = "|X|"
       local num_lines = 5
+      local fixed_width = 12  -- Fixed width for 'before' part to align markers
 
       for i = 1, num_lines do
         local before = generator.random_word()
         local after = generator.random_sentence(3)
-        lines[i] = string.format("  %s %s %s", before, marker, after)
+        -- Pad 'before' to fixed width so |X| markers align vertically
+        local padded_before = string.format("%-" .. fixed_width .. "s", before)
+        lines[i] = string.format("  %s%s %s", padded_before, marker, after)
       end
 
-      -- Find column position of marker
-      local col = lines[1]:find("|X|") - 1
+      -- Find column position of marker (same for all lines due to fixed width)
+      local col = 2 + fixed_width  -- "  " + padded_before
 
       return {
         content = lines,

@@ -19,19 +19,36 @@ function M.new()
   })
 
   function game:generate_round(round_num)
-    -- Generate lines
+    -- Generate lines (but we'll regenerate target line with unique words)
     local lines = generator.random_lines(5, 30, 50)
 
-    -- Pick a word to select and delete
+    -- Pick a line to be the target
     local target_line = math.random(2, 4)
-    local line = lines[target_line]
-    local words = vim.split(line, " ")
 
-    if #words < 3 then
-      words = { "delete", "this", "word" }
-      line = table.concat(words, " ")
-      lines[target_line] = line
+    -- Generate a line with unique words to avoid duplicate word issues
+    local all_words = {}
+    for _, category in ipairs({ "common", "programming", "identifiers" }) do
+      for _, word in ipairs(generator.words[category]) do
+        table.insert(all_words, word)
+      end
     end
+
+    -- Shuffle and pick unique words
+    local unique_words = {}
+    local used = {}
+    local word_count = math.random(6, 10)
+
+    while #unique_words < word_count and #unique_words < #all_words do
+      local word = all_words[math.random(#all_words)]
+      if not used[word] then
+        used[word] = true
+        table.insert(unique_words, word)
+      end
+    end
+
+    local line = table.concat(unique_words, " ")
+    lines[target_line] = line
+    local words = unique_words
 
     local target_word_idx = math.random(2, math.max(2, #words - 1))
     local target_word = words[target_word_idx]
