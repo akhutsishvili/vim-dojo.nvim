@@ -16,7 +16,7 @@ A gamified NeoVim learning plugin for mastering Vim motions, text objects, and e
 
 ```lua
 {
-  "yourusername/vim-dojo.nvim",
+  "akhutsishvili/vim-dojo.nvim",
   cmd = { "VimDojo", "VimDojoStats" },
   keys = {
     { "<leader>vd", "<cmd>VimDojo<cr>", desc = "Vim Dojo" },
