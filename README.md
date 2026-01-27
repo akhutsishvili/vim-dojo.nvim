@@ -4,7 +4,7 @@ A gamified NeoVim learning plugin for mastering Vim motions, text objects, and e
 
 ## Features
 
-- **13 Training Games** across 6 categories
+- **29 Training Games** across 9 categories
 - **Adaptive Difficulty** - automatically adjusts based on your performance
 - **Progress Tracking** - persistent stats with WPM, accuracy, and streaks
 - **Quick Sessions** - designed for 5-10 minute practice drills
@@ -58,35 +58,68 @@ use {
 ### Motion
 | Game | Skills | Commands |
 |------|--------|----------|
-| HJKL Drill | Basic movement | `h` `j` `k` `l` |
-| Word Sprint | Word navigation | `w` `b` `e` `W` `B` `E` |
-| Line Jump | Line navigation | `0` `^` `$` `j` `k` |
-| Document Jump | File navigation | `gg` `G` `{n}G` `{n}gg` |
+| Arrow Keys | Basic movement | `h` `j` `k` `l` |
+| Word Jumper | Word navigation | `w` `b` `e` `W` `B` `E` |
+| Line Striker | Line navigation | `0` `^` `$` `g_` `f` `F` `t` `T` |
+| Document Jump | File navigation | `gg` `G` `{count}G` |
+| Bracket Bounce | Bracket matching | `%` |
+| Block Hopper | Paragraph navigation | `{` `}` |
 
 ### Search
 | Game | Skills | Commands |
 |------|--------|----------|
-| Char Hunt (Forward) | Find in line | `f` `t` |
-| Char Hunt (Backward) | Find in line | `F` `T` |
-| Char Hunt (Both) | Find in line | `f` `F` `t` `T` |
+| Char Finder | Character search | `f` `F` `t` `T` `;` `,` |
+| Reverse Search | Backward search | `F` `T` `;` `,` |
+| Char Chase | Bidirectional search | `f` `F` `t` `T` |
+| Search & Destroy | Pattern search | `/` `?` `n` `N` |
+| Word Beacon | Star search | `*` `#` `n` `N` |
 
 ### Text Objects
 | Game | Skills | Commands |
 |------|--------|----------|
-| Delete Arena | Inner objects | `diw` `di"` `di'` `dis` |
-| Bracket Challenge | Bracket objects | `di{` `di(` `di[` `da{` |
+| Inner Worlds | Inner text objects | `vi` `viw` `vi(` `vi"` `vi[` `vi{` |
+| Bracket Buster | Bracket operations | `di` `ci` `yi` `di(` `ci(` `yi(` |
 
 ### Visual Mode
 | Game | Skills | Commands |
 |------|--------|----------|
-| Selection Challenge | Character visual | `v` `viw` `d` |
-| Block Edit | Block visual | `<C-v>` `j` `k` `d` |
+| Selection Challenge | Text selection | `v` `V` `<C-v>` |
+| Block Select | Block visual | `<C-v>` `j` `k` |
+| Column Commander | Block insert/append | `<C-v>` `I` `A` `$` |
+
+### Editing
+| Game | Skills | Commands |
+|------|--------|----------|
+| Entry Point | Insert mode entry | `i` `a` `o` `O` `I` `A` |
+| Echo Chamber | Dot repeat | `.` `cw` `n` `/` `*` |
+| Line Surgeon | Join and replace | `J` `gJ` `r` `R` |
+
+### Operators
+| Game | Skills | Commands |
+|------|--------|----------|
+| Change Artist | Change operator | `ciw` `ci"` `ci(` `cw` `cc` `C` `s` |
+| Clipboard Juggler | Yank and paste | `yiw` `yy` `yi"` `p` `P` `Y` |
+
+### Advanced
+| Game | Skills | Commands |
+|------|--------|----------|
+| Macro Machine | Macros | `qa` `q` `@a` `@@` `{count}@a` |
+| Bookmark Blitz | Marks | `ma` `'a` `` `a `` `m{letter}` |
 
 ### Code Navigation
 | Game | Skills | Commands |
 |------|--------|----------|
-| Go Function Jump | Go functions | `]f` `[f` |
-| TypeScript Method Jump | TS methods | `]m` `[m` |
+| Function Finder | Go functions | `gd` `gD` `[m` `]m` |
+| Method Master | TS methods | `[m` `]m` `gd` |
+
+### Quiz
+| Game | Description |
+|------|-------------|
+| Navigation Quiz | Test your movement command knowledge |
+| Editing Quiz | Test your editing command knowledge |
+| Search Quiz | Test your search command knowledge |
+| Advanced Quiz | Test your advanced Vim knowledge |
+| Mixed Quiz | Questions from all categories |
 
 ## Difficulty Levels
 
@@ -123,15 +156,32 @@ require("vim-dojo").setup({
       "motion.word",
       "motion.line",
       "motion.document",
+      "motion.match_bracket",
+      "motion.paragraph",
       "search.char",
       "search.char_backward",
       "search.char_both",
+      "search.pattern",
+      "search.star",
       "text_objects.inner",
       "text_objects.brackets",
       "visual.selection",
       "visual.block",
+      "visual.block_insert",
+      "edit.insert_entry",
+      "edit.dot_repeat",
+      "edit.join_replace",
+      "operator.change",
+      "operator.yank_paste",
+      "advanced.macros",
+      "advanced.marks",
       "code.go_function",
       "code.ts_method",
+      "quiz.navigation",
+      "quiz.editing",
+      "quiz.search",
+      "quiz.advanced",
+      "quiz.mixed",
     },
   },
   ui = {

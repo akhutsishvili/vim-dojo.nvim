@@ -97,6 +97,49 @@ function M.show_session_summary()
   table.insert(lines, string.rep("─", width))
   table.insert(lines, "")
 
+  -- Cross-reference suggestions (quiz ↔ drill)
+  local game_type = stats.game_type or ""
+  local suggestion = nil
+
+  if game_type:match("^quiz%.") then
+    -- Quiz completed — suggest related drills
+    local drill_map = {
+      ["quiz.navigation"] = "Try: motion.hjkl, motion.word, motion.paragraph",
+      ["quiz.editing"] = "Try: text_objects.inner, operator.change, edit.dot_repeat",
+      ["quiz.search"] = "Try: search.char, search.pattern, search.star",
+      ["quiz.advanced"] = "Try: advanced.macros, advanced.marks, visual.block_insert",
+      ["quiz.mixed"] = "Try any drill to build muscle memory!",
+    }
+    suggestion = drill_map[game_type]
+    if suggestion then
+      suggestion = "Practice what you learned! " .. suggestion
+    end
+  else
+    -- Drill completed — suggest related quiz
+    local quiz_map = {
+      motion = "quiz.navigation",
+      search = "quiz.search",
+      text_objects = "quiz.editing",
+      operator = "quiz.editing",
+      edit = "quiz.editing",
+      visual = "quiz.advanced",
+      advanced = "quiz.advanced",
+      code = "quiz.advanced",
+    }
+    local category = game_type:match("^([^%.]+)%.")
+    local quiz_name = quiz_map[category]
+    if quiz_name and stats.success_rate >= 0.7 then
+      suggestion = "Test your knowledge! Try: " .. quiz_name
+    end
+  end
+
+  if suggestion then
+    table.insert(lines, "  " .. suggestion)
+    table.insert(lines, "")
+    table.insert(lines, string.rep("─", width))
+    table.insert(lines, "")
+  end
+
   -- Options
   table.insert(lines, window.center_text("What's next?"))
   table.insert(lines, "")

@@ -172,4 +172,16 @@ function M.new_visual_game(opts)
   return game
 end
 
+--- Create a quiz-type game helper
+---@param opts table Game options
+---@return table Game instance with quiz helpers
+function M.new_quiz_game(opts)
+  local game = M.new(opts)
+
+  -- Mark as quiz mode for engine detection
+  game.game_mode = "quiz"
+
+  return game
+end
+
 return M

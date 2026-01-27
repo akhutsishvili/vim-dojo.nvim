@@ -341,8 +341,62 @@ function M.activate_round()
     end)
   end, { ["repeat"] = -1 })
 
-  -- Set up win condition checking
-  setup_buffer_watch()
+  -- Quiz mode: set up answer keymaps instead of buffer watchers
+  if runner.round_data.quiz_mode and runner.current_game.setup_input then
+    -- For quiz type_command questions, keep buffer modifiable on the input line
+    -- For multiple choice, make buffer read-only
+    local q = runner.round_data.question_data
+    if q and q.question_type == "multiple_choice" then
+      pcall(vim.api.nvim_buf_set_option, buf, "modifiable", false)
+    end
+
+    runner.current_game:setup_input(runner.round_data, function(correct, answer)
+      -- Guard: ignore stale callbacks
+      if current_round_id ~= runner.round_id then
+        return
+      end
+      if not state.is(state.States.ACTIVE) then
+        return
+      end
+
+      stop_timers()
+
+      local session_data = state.get_session()
+      local elapsed = vim.loop.now() - (session_data.round_start_time or vim.loop.now())
+
+      state.record_round(correct, {
+        time_ms = elapsed,
+        reason = correct and "correct_answer" or "wrong_answer",
+      })
+
+      if correct then
+        events.emit(events.events.ROUND_WIN, { time_ms = elapsed })
+      else
+        events.emit(events.events.ROUND_LOSE, { reason = "wrong_answer" })
+      end
+
+      state.transition(state.States.EVALUATE)
+
+      -- Show feedback briefly using the quiz renderer
+      local ok, renderer = pcall(require, "vim-dojo.games.quiz.renderer")
+      if ok then
+        local feedback_lines = renderer.render_feedback(
+          runner.round_data.question_data,
+          correct,
+          answer,
+          elapsed
+        )
+        pcall(vim.api.nvim_buf_set_option, buf, "modifiable", true)
+        hud.set_game_content(feedback_lines)
+        hud.render()
+      end
+
+      M.show_round_result(correct, correct and "Correct!" or "Incorrect")
+    end)
+  else
+    -- Standard game: set up buffer watchers for win condition checking
+    setup_buffer_watch()
+  end
 
   events.emit(events.events.ROUND_START, {
     round = session.round,

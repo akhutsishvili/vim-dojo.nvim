@@ -44,6 +44,11 @@ local function create_buffer()
   vim.api.nvim_buf_set_option(buf, "swapfile", false)
   vim.api.nvim_buf_set_option(buf, "filetype", "vim-dojo")
 
+  -- Disable auto-pair plugins in game buffer
+  vim.b[buf].autopairs_enabled = false    -- nvim-autopairs
+  vim.b[buf].minipairs_disable = true     -- mini.pairs
+  vim.b[buf].autopairs_disable = true     -- generic / pears.nvim
+
   return buf
 end
 

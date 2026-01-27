@@ -15,6 +15,7 @@ local menu = {
   selected = 1,
   scroll_offset = 0,
   difficulty_index = 2,  -- Default to "beginner" (index 2)
+  showing_help = false,
 }
 
 --- Build menu items from registry
@@ -37,6 +38,7 @@ local function build_menu_items()
         name = game.name,
         display_name = game.display_name,
         description = game.description,
+        commands_taught = game.commands_taught,
       })
     end
 
@@ -54,8 +56,63 @@ local function get_current_difficulty()
   return level_name, level
 end
 
+-- Forward declaration for render (needed by toggle_help)
+local render
+
+--- Render help view for the selected game
+local function render_help()
+  local selected_item = menu.items[menu.selected]
+  if not selected_item or selected_item.type ~= "game" then
+    return
+  end
+
+  local dims = window.get_dimensions()
+  local width = dims.width - 4
+  local lines = {}
+
+  -- Title
+  table.insert(lines, "")
+  table.insert(lines, window.center_text("🥋 " .. selected_item.display_name))
+  table.insert(lines, "")
+
+  -- Description
+  table.insert(lines, string.rep("─", width))
+  table.insert(lines, "")
+  if selected_item.description then
+    table.insert(lines, window.center_text(selected_item.description))
+  end
+  table.insert(lines, "")
+
+  -- Commands taught
+  local commands = selected_item.commands_taught
+  if commands and #commands > 0 then
+    table.insert(lines, window.center_text("Commands:"))
+    table.insert(lines, "")
+    table.insert(lines, window.center_text(table.concat(commands, "  ")))
+  end
+
+  -- Footer
+  table.insert(lines, "")
+  table.insert(lines, string.rep("─", width))
+  table.insert(lines, "")
+  table.insert(lines, window.center_text("Press ? to go back"))
+
+  window.set_content(lines)
+end
+
+--- Toggle between help view and menu
+local function toggle_help()
+  menu.showing_help = not menu.showing_help
+  render()
+end
+
 --- Render menu to buffer
-local function render()
+render = function()
+  if menu.showing_help then
+    render_help()
+    return
+  end
+
   local dims = window.get_dimensions()
   local lines = {}
   local width = dims.width - 4
@@ -102,7 +159,7 @@ local function render()
   table.insert(lines, "")
   table.insert(lines, string.rep("─", width))
   table.insert(lines, "")
-  table.insert(lines, window.center_text("←/→ Difficulty  │  ↑/↓ Navigate  │  Enter: Start  │  q: Quit"))
+  table.insert(lines, window.center_text("←/→ Difficulty  │  ↑/↓ Navigate  │  Enter: Start  │  ?: Help  │  q: Quit"))
 
   -- Show description of selected game
   local selected_item = menu.items[menu.selected]
@@ -228,6 +285,9 @@ local function setup_keymaps()
   window.set_keymap("n", "<CR>", select_item, { desc = "Select" })
   window.set_keymap("n", "<Space>", select_item, { desc = "Select" })
 
+  -- Help
+  window.set_keymap("n", "?", toggle_help, { desc = "Show game help" })
+
   -- Quit
   window.set_keymap("n", quit_key, M.close, { desc = "Quit" })
   window.set_keymap("n", "<Esc>", M.close, { desc = "Quit" })
@@ -239,6 +299,7 @@ function M.open()
   menu.items = build_menu_items()
   menu.selected = 1
   menu.scroll_offset = 0
+  menu.showing_help = false
 
   -- Set initial difficulty from config
   local initial_level = config.get("difficulty.initial_level") or "beginner"

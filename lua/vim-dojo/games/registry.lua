@@ -32,15 +32,30 @@ M.categories = {
     description = "Selection and visual operations",
     order = 4,
   },
-  operators = {
+  operator = {
     name = "Operators",
-    description = "Delete, change, yank",
+    description = "Change, yank, and paste",
     order = 5,
   },
   code = {
     name = "Code",
     description = "Code-specific navigation",
     order = 6,
+  },
+  advanced = {
+    name = "Advanced",
+    description = "Macros, marks, and advanced techniques",
+    order = 7,
+  },
+  edit = {
+    name = "Editing",
+    description = "Insert, repeat, join, and replace",
+    order = 8,
+  },
+  quiz = {
+    name = "Quiz",
+    description = "Test your Vim knowledge",
+    order = 9,
   },
 }
 
@@ -146,6 +161,7 @@ function M.get_menu_structure()
       name = name,
       display_name = info.display_name,
       description = info.description,
+      commands_taught = info.commands_taught,
     })
   end
 
